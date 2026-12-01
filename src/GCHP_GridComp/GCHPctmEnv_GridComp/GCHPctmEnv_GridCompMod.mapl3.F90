@@ -372,11 +372,10 @@ contains
           CX_out  =  dble(CX_in(:,:,nlev:1:-1))
           CY_out  =  dble(CY_in(:,:,nlev:1:-1))
        endif
-
-       if ( correct_mass_flux_for_humidity > 0 ) then
+       if ( correct_mass_flux_for_humidity ) then
           ! ewl: better to use the average humidity instead?
-          MFX_out = MFX_out / ( 1.d0 - SPHU1_in )
-          MFY_out = MFY_out / ( 1.d0 - SPHU1_in )
+          MFX_out = MFX_out / ( 1.d0 - SPHU1_out )
+          MFY_out = MFY_out / ( 1.d0 - SPHU1_out )
        endif
 
     else
