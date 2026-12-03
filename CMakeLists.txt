@@ -1,6 +1,6 @@
 cmake_minimum_required (VERSION 3.24)
 project (gchp_ctm
-  VERSION 14.8.0
+  VERSION 14.8.1
   LANGUAGES Fortran CXX C
 )
 
