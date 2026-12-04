@@ -514,6 +514,7 @@ list of build settings for GCHP.
       parallelize DO loops marked with :code:`!$OMP PARALLEL` within
       each MPI process, and MPI between processes.
 
+
 .. describe:: RRTMG
 
    Configures GCHP to use the `RRTMG radiative transfer model
@@ -540,15 +541,6 @@ list of build settings for GCHP.
    .. describe:: y
 
       Activate TOMAS microphysics.
-
-      .. attention::
-
-         :ref:`tomas-guide` is not yet compatible with the
-         :ref:`wetdep-guide-luo`.  When TOMAS is activated,
-         :literal:`LUO_WETDEP` is automatically set to
-         :literal:`OFF`, and the :ref:`wetdep-guide-jacob` is used instead.
-         The TOMAS developers are working on a fix for this, which will be
-         available in the near future.
 
 .. describe:: TOMAS_BINS
 
@@ -618,19 +610,26 @@ list of build settings for GCHP.
 
 .. describe:: LUO_WETDEP
 
-   Configures GEOS-Chem to use the :ref:`wetdep-guide-luo`.  Accepted
-   values are:
+   Configures GEOS-Chem to use the :cite:t:`Luo_et_al._2020`
+   wet deposition scheme.
 
-   .. describe:: y
+   .. note::
 
-      Activates the :cite:t:`Luo_and_Yu_2023` wet deposition
-      scheme. **(Default option)**
+      The :cite:t:`Luo_et_al._2020` wet deposition scheme will
+      eventually become the default wet deposition scheme in GEOS-Chem.
+      We have made it an option for the time being while further
+      evaluation is being done.
+
+   Accepted values are:
 
    .. describe:: n
 
-      Deactivates the :cite:t:`Luo_and_Yu_2023` wet deposition
-      scheme.  In this case the :ref:`wetdep-guide-jacob` will be used
-      instead.
+      Deactivates the Luo et al., 2020 wet deposition scheme. **(Default
+      option)**
+
+   .. describe:: y
+
+      Activates the Luo et al., 2020 wet deposition scheme.
 
 .. describe:: SANITIZE
 
