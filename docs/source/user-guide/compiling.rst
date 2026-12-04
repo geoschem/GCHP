@@ -378,12 +378,12 @@ list of build settings for GCHP.
 
       Tells CMake to configure GCHP in **Release** mode.  This
       means that all optimizations will be applied and all debugging
-      options will be disabled. **(Default option)**.
+      options will be disabled.
 
    .. option:: RelWithDebInfo
 
       Tells CMake to configure GCHP in **Release** mode, but to generate
-      debugging output during the build sequence.
+      debugging output during the build sequence.  **(Default option)**.
 
    .. option:: Debug
 
@@ -492,7 +492,7 @@ list of build settings for GCHP.
       Cloud-J, because OpenMP worker threads default to a 2 MB stack.
    #. Build with :literal:`MPI_LOAD_BALANCE=n`.  The load-balanced
       chemistry loop is not threaded, so with load balancing on, the
-      extra threads stay idle during KPP integration. Running with 
+      extra threads stay idle during KPP integration. Running with
       :literal:`OMP=y`, :literal:`MPI_LOAD_BALANCE=y` and more than one
       thread per MPI process will produce incorrect outputs.
    #. Expect no speedup over pure MPI at equal core count.  Our
@@ -531,10 +531,8 @@ list of build settings for GCHP.
 
 .. describe:: TOMAS
 
-   Configures GCHP to use the `TOMAS aerosol
-   microphysics package
-   <http://wiki.geos-chem.org/TOMAS_aerosol_microphysics>`_.  Accepted
-   values are:
+   Configures GCHP to use :ref:`tomas-guide`.  Accepted values
+   are:
 
    .. describe:: n
 
@@ -592,15 +590,12 @@ list of build settings for GCHP.
 
 .. describe:: MPI_LOAD_BALANCE
 
-   Applies MPI load balancing in chemistry.  This is automatically
-   turned off if :literal:`KPPSA` is set to :literal:`y`.  Accepted
-   values are:
    Applies dynamic load balancing of chemistry columns across the MPI
    processes on each node, using MPI shared memory (see `geos-chem PR
-   #3015 <https://github.com/geoschem/geos-chem/pull/3015>`_). Keep this on unless you are running
-   hybrid MPI+OpenMP (see :literal:`OMP`).  This is automatically
-   turned off if :literal:`KPPSA` is set to :literal:`y`.  Accepted
-   values are:
+   #3015 <https://github.com/geoschem/geos-chem/pull/3015>`_). Keep
+   this on unless you are running hybrid MPI+OpenMP (see
+   :literal:`OMP`).  This is automatically turned off if
+   :literal:`KPPSA` is set to :literal:`y`.  Accepted values are:
 
    .. describe:: y
 

@@ -2,12 +2,44 @@
 
 This file documents all notable changes to the GCHP wrapper repository starting in version 14.0.0. See also CHANGELOG files for individual submodules, such as:
 - `src/GCHP_GridComp/GEOSChem_GridComp/geos-chem/CHANGELOG.md`
-- `src/GCHP_GridComp/GEOSChem_GridComp/HEMCO/CHANGELOG.md`
+- `src/GCHP_GridComp/GEOSChem_GridComp/HEMCO/HEMCO/CHANGELOG.md`
 - `src/GCHP_GridComp/GEOSChem_GridComp/Cloud-J/CHANGELOG.md`
 - `src/GCHP_GridComp/GEOSChem_GridComp/HETP/CHANGELOG.md`
 - `src/MAPL/CHANGELOG.md`
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased] -TBD
+
+## [14.8.1] - 2026-12-03
+### Added
+- Added `.gitattributes`, `GOVERNANCE.md`, `SECURITY.md`, and `CITATION.cff` files for GitHub
+- Added `CLAUDE.md`, which gives guidance to Claude Code AI
+- Added "AI disclosure" section to `.github/PULL_REQUEST_TEMPLATE.md`
+- Added `.github/dependabot.yml` to open monthly version-update PRs for GitHub Actions against `main`
+- Added `SCALE_TRACERS_BY_RESTART_DELP_DRY` (FVdycore option toggle) in `GCHP.rc`
+
+### Changed
+- Updated `.release/changeVersionNumbers.sh` to update only the version number and date in `CITATION.cff` and to only update changelog files in the GCHP repo
+- Updated `.release/changeVersionNumbers.sh` to exit with an error if the `CITATION.cff` edits did not land
+- Renormalized `docs/make.bat` to LF in the repository (still checked out with CRLF, per `.gitattributes`)
+- Added read-only `permissions` blocks to the `cloud-benchmarking-workflow.yml` and `spack-deployment-workflow.yml` GitHub Actions
+- Changed GCHPctmEnv dry edge pressure exports to always be exported even if using total pressure in advection
+- Updated MAPL3 support behind `MAPL3` preprocessor and CMake switches
+- Abstracted MAPL3 interface code into separate `*.mapl3.F90` files
+- Updated GEOS-Chem submodule to 14.8.1
+- Updated HEMCO submodule to 3.13.1
+- Updated MAPL submodule to commit 620afc3b3
+- Updated FVdycoreCubed_GridComp submodule to commit 27d80c0
+- Updated Cloud-J submodule to commit 35b5425
+- Updated geos-chem-shared-docs submodule to commit f0a04b1
+- Updated GCC/OpenMPI requirements in ReadTheDocs documentation
+
+### Fixed
+- Fixed the HEMCO submodule changelog path listed at the top of `CHANGELOG.md` (the submodule is at `src/GCHP_GridComp/GEOSChem_GridComp/HEMCO/HEMCO`)
+- Fixed finalization bug in MAPL causing silent seg faults at end of GCHP runs
+- Fixed dry mass flux derivation in GCHPctmEnv when using mass flux imports
+- Corrected inconsistent information in the ReadTheDocs documentation
 
 ## [14.8.0] - 2026-09-15
 ### Added
