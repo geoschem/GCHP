@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Current version: **GCHP 14.8.0** (`project (gchp_ctm VERSION 14.8.0 ...)` in the root `CMakeLists.txt`).
+Current version: **GCHP 14.8.1** (`project (gchp_ctm VERSION 14.8.1 ...)` in the root `CMakeLists.txt`).
 
 ## Before making changes
 
@@ -35,7 +35,7 @@ Current version: **GCHP 14.8.0** (`project (gchp_ctm VERSION 14.8.0 ...)` in the
 
 GCHP (GEOS-Chem High Performance) is the MPI/ESMF-parallel, cubed-sphere version of GEOS-Chem. This top-level repository is a **thin wrapper**: it provides the CMake build glue and a top-level ESMF gridded component (`GCHP_GridComp`) that couples together components pulled in as **git submodules**.
 
-It owns almost no source: **three real Fortran files, ~2,800 lines total** (`src/GCHPctm.F90`, `src/GCHP_GridComp/GCHP_GridCompMod.F90`, `src/GCHP_GridComp/GCHPctmEnv_GridComp/GCHPctmEnv_GridCompMod.F90`), plus eight CMake files and the `docs/` tree. There is no C/C++ source at all.
+It owns almost no source: **three MAPL2 Fortran files, ~2,100 lines total** (`src/GCHPctm.F90`, `src/GCHP_GridComp/GCHP_GridCompMod.F90`, `src/GCHP_GridComp/GCHPctmEnv_GridComp/GCHPctmEnv_GridCompMod.F90`), their three MAPL3 counterparts (`*.mapl3.F90`, ~790 lines, development only; see "MAPL3 support" below) and one `.acg` spec file, plus eight CMake files and the `docs/` tree. There is no C/C++ source at all.
 
 ### Submodules
 
@@ -69,10 +69,12 @@ Because of this structure, **most day-to-day science/model logic lives in the su
 - `cmake/FindESMF.cmake`, `cmake/FindNetCDF.cmake`
 - `src/GCHPctm.F90` — the main program
 - `src/GCHP_GridComp/GCHP_GridCompMod.F90` + `CMakeLists.txt`
-- `src/GCHP_GridComp/GCHPctmEnv_GridComp/` — `GCHPctmEnv_GridCompMod.F90` (~1,700 lines, the largest owned file, heavily changed in 14.8.0) + `CMakeLists.txt`
+- `src/GCHP_GridComp/GCHPctmEnv_GridComp/` — `GCHPctmEnv_GridCompMod.F90` (~1,300 lines, the largest owned file; its MAPL3 code moved to `GCHPctmEnv_GridCompMod.mapl3.F90` in 14.8.1) + `CMakeLists.txt`
 - `src/GCHP_GridComp/GEOSChem_GridComp/CMakeLists.txt` — sets GEOS-Chem's GCHP-specific build options and compiler flags
 - `src/GCHP_GridComp/GEOSChem_GridComp/HEMCO/CMakeLists.txt` — the HEMCO shim
-- `.release/changeVersionNumbers.sh`, `.github/`, and `docs/`
+- the MAPL3 files `src/GCHPctm.mapl3.F90`, `src/GCHP_GridComp/GCHP_GridCompMod.mapl3.F90`, `src/GCHP_GridComp/GCHPctmEnv_GridComp/GCHPctmEnv_GridCompMod.mapl3.F90`, `src/GCHP_GridComp/GCHPctmEnv_GridComp/GCHPctmEnv_StateSpecs.acg`
+- `.release/changeVersionNumbers.sh`, `.github/` (including `dependabot.yml`), and `docs/`
+- `.gitattributes`, `CITATION.cff`, `GOVERNANCE.md`, `SECURITY.md`, `CONTRIBUTING.md`, `SUPPORT.md`
 
 **Trap:** `src/GCHP_GridComp/GEOSChem_GridComp/Chem_GridCompMod.F90` looks like an owned file but is a **symlink** into `geos-chem/Interfaces/GCHP/`. Editing it edits the geos-chem submodule.
 
@@ -103,9 +105,9 @@ git submodule update --init --recursive
 Checking out a specific released version — note the submodule update is required *after* the checkout:
 
 ```console
-git checkout tags/14.8.0
-git branch version_14.8.0
-git checkout version_14.8.0
+git checkout tags/14.8.1
+git branch version_14.8.1
+git checkout version_14.8.1
 git submodule update --init --recursive
 ```
 
@@ -113,7 +115,7 @@ git submodule update --init --recursive
 
 GCHP needs a Fortran/C/C++ compiler, MPI, NetCDF (C, C++ and Fortran, with `nc-config`/`nf-config` on `PATH`), and a pre-built **ESMF** already available (e.g. via environment modules or Spack). `CMakeLists.txt` seeds the search path from `$ENV{ESMF_ROOT}`.
 
-Only `cmake_minimum_required (VERSION 3.24)` is actually enforced. The docs additionally require **ESMF 8.6.1+** ("prior versions are not compatible with the version of MAPL used in GCHP"), Intel 2019–2021 or GNU ≥ 10 and < 13, and OpenMPI ≥ 4.0 / IntelMPI / MPICH — **none of which the build checks**. A too-new gfortran configures fine and fails later at compile time.
+Only `cmake_minimum_required (VERSION 3.24)` is actually enforced. The docs additionally require **ESMF 8.6.1+** ("prior versions are not compatible with the version of MAPL used in GCHP"), Intel 2019–2021 or GNU ≥ 10 and < 14.3, and OpenMPI 4.0 (not 5.x) / IntelMPI / MVAPICH2 / MPICH — **none of which the build checks**. A too-new gfortran configures fine and fails later at compile time.
 
 ```console
 mkdir build && cd build
@@ -138,6 +140,7 @@ Declared in the **root `CMakeLists.txt`**:
 | `OMP` | **`OFF`** | OpenMP. See the warning below — GCHP is normally pure MPI |
 | `RUNDIR` | `""` | Semicolon-separated install path(s) |
 | `SANITIZE` | `OFF` | `-fsanitize=leak,address,undefined`. GNU-only, enforced with a `FATAL_ERROR` |
+| `MAPL3` | `OFF` | Experimental, development only; prints a warning if on. See "MAPL3 support" below |
 
 Declared in **`src/GCHP_GridComp/GEOSChem_GridComp/CMakeLists.txt`**:
 
@@ -153,7 +156,7 @@ Declared in **`src/GCHP_GridComp/GEOSChem_GridComp/CMakeLists.txt`**:
 | `JACOBIAN` | `OFF` | Carbon Jacobian. Validated: `FATAL_ERROR` unless `MECH=carbon` |
 | `MPI_LOAD_BALANCE` | **`ON`** | Added in 14.7.1. Dynamic load balancing of chemistry columns via MPI shared memory |
 
-Also user-facing but declared elsewhere or not at all: `INSTALLCOPY` (like `RUNDIR` but the targets need not be run directories), `EXE_FILE_NAME`/`KPPSA_FILE_NAME` (advanced), and the `GEOSChem_Fortran_FLAGS_{Intel,GNU}[_<CONFIG>]` cache strings. `CMAKE_BUILD_TYPE` is **not declared in this repo** — the `Release` default comes from ecbuild/ESMA, and the generic per-config Fortran flags are deliberately blanked in favor of the `GEOSChem_Fortran_FLAGS_*` variables.
+Also user-facing but declared elsewhere or not at all: `INSTALLCOPY` (like `RUNDIR` but the targets need not be run directories), `EXE_FILE_NAME`/`KPPSA_FILE_NAME` (advanced), and the `GEOSChem_Fortran_FLAGS_{Intel,GNU}[_<CONFIG>]` cache strings. `CMAKE_BUILD_TYPE` is **not declared in this repo** — when unset, ecbuild (`ESMA_cmake/ecbuild/cmake/ecbuild_define_build_types.cmake`) sets it to `RelWithDebInfo`, not the `Release` that `compiling.rst` calls the default, and the generic per-config Fortran flags are deliberately blanked in favor of the `GEOSChem_Fortran_FLAGS_*` variables.
 
 Traps, in rough order of how much time they cost:
 
@@ -227,15 +230,15 @@ Practical guidance:
 
 ## Documentation
 
-Sphinx, published at https://gchp.readthedocs.io. `docs/` is roughly a third of the tracked files in this repo and took the bulk of the 14.8.0 diff (`user-guide/compiling.rst` and `config-files/GCHP_rc.rst` were largely rewritten; `config-files/extdata_yaml.rst` is new).
+Sphinx, published at https://gchp.readthedocs.io. `docs/` is roughly half of the tracked files in this repo and took the bulk of the 14.8.0 diff (`user-guide/compiling.rst` and `config-files/GCHP_rc.rst` were largely rewritten; `config-files/extdata_yaml.rst` is new).
 
-- `docs/source/conf.py` carries `release = '14.8.0'` (hence its place in the version-bump script). Subdirectories: `getting-started/`, `user-guide/` (+ `config-files/`), `reference/`, `supplement/`, `_static/`, and the `geos-chem-shared-docs/` submodule.
+- `docs/source/conf.py` carries `release = '14.8.1'` (hence its place in the version-bump script). Subdirectories: `getting-started/`, `user-guide/` (+ `config-files/`), `reference/`, `supplement/`, `_static/`, and the `geos-chem-shared-docs/` submodule.
 - **The docs will not build without `git submodule update --init --recursive`** — `conf.py` resolves its bibliography, static path, favicon and logo from inside the shared-docs submodule, and `index.rst` toctrees ~25 pages from it.
-- Dependencies are pinned twice and must be kept in step: `docs/requirements.txt` (pip; what ReadTheDocs installs per `.readthedocs.yaml`) and `docs/read_the_docs_environment.yml` (conda). Note ReadTheDocs builds on Python 3.12 while the conda file specifies 3.13.
+- Dependencies are pinned twice and must be kept in step: `docs/requirements.txt` (pip; what ReadTheDocs installs per `.readthedocs.yaml`) and `docs/read_the_docs_environment.yml` (conda). Note ReadTheDocs builds on Python 3.12 while the conda file specifies 3.13. `.github/dependabot.yml` opens monthly PRs against `main` for GitHub Actions versions only; it cannot update the conda file, so sync that by hand.
 
 ## Versioning and changes
 
-- `CHANGELOG.md` covers the **GCHP wrapper only**; it points at five submodule changelogs (geos-chem, HEMCO, Cloud-J, HETP, MAPL). Add an entry under `## [Unreleased] - TBD` for every change — `CONTRIBUTING.md` requires it twice.
+- `CHANGELOG.md` covers the **GCHP wrapper only**; it points at five submodule changelogs (geos-chem, HEMCO, Cloud-J, HETP, MAPL). Add an entry under `## [Unreleased] - TBD` for every change — `CONTRIBUTING.md` requires it twice. If that heading is missing (the bump script consumes it at each release), add it back above the newest release section. List every submodule pointer bump as an "Updated X submodule to ..." bullet, as the 14.8.0 section does.
 - At release time, run the bump script from inside `.release/`:
   ```console
   cd .release
