@@ -125,9 +125,38 @@ support them (:program:`GCHPctmEnv`).
 
 .. describe:: GEOSChem_CTM
 
-   Leave this set at :literal:`1`', which tells FVDycore that it is
+   Leave this set at :literal:`1`, which indicates that GCHP is
    operating as a transport model rather than a prognostic model.
 
+.. describe:: SCALE_TRACERS_BY_RESTART_DELP_DRY
+
+   .. note::
+
+      The :file:`GCHP.rc` file that ships with your GCHP run directory
+      currently has :literal:`SCALE_TRACERS_BY_RESTART_DELP_DRY`
+      enabled (i.e. set to :literal:`1`).  However, this has been
+      noted to cause non-conservation of PassiveSpecies mass in
+      TransportTracers simulations (see `GCHP issue #552
+      <https://github.com/geoschem/GCHP/issues/552>`__).
+      The next feature version of GCHP (14.9.0) will disable this
+      option by default.
+
+   Option to conserve restart file tracer mass on the first time step
+   (:literal:`1` = on, :literal:`0` = off). Enable this only if using
+   a restart file generated with different meteorology, grid
+   resolution, or spin-up time not matching start time of your
+   simulation, and you know you wish to conserve restart file mass
+   rather than initialize with the mixing ratio values as is in the file.
+   If enabled, a pressure scaling is applied if the restart file
+   contains a non-zero delta dry pressure field
+   (:code:`DELP_DRY`). Advected tracer mixing ratios are then
+   scaled by the ratio of restart file :code:`DELP_DRY` (computed in
+   GEOS-Chem) to the delta dry pressure from meteorology in the first
+   timestep (computed in GCHPctmEnv gridded component). This scaling
+   occurs within FVdycore before advection is applied on the first
+   time step. Please note that using this feature will introduce small
+   differences when breaking up a GCHP run in time. This is due to
+   pressure unit conversions between hPa and Pa in GEOS-Chem.
 
 .. describe:: MET_WIND_IS_TOP_DOWN
 .. describe:: MET_HUMIDITY_IS_TOP_DOWN
@@ -137,19 +166,19 @@ support them (:program:`GCHPctmEnv`).
    based on whether you choose to use processed or raw met-fields. Raw
    met-fields are top-down, while processed met-fields are not (level
    1 = surface).
-	      
+
    .. describe:: .true.
 
       GCHP assumes the corresponding category of input met-fields
       (winds, humidity, and all other non-advection met-fields,
-      respectively) has level 1 corresponding to top-of-atmosphere.  
-   
+      respectively) has level 1 corresponding to top-of-atmosphere.
+
    .. describe:: .false.
 
       GCHP assumes the corresponding category of input met-fields
       (winds, humidity, and all other non-advection met-fields,
       respectively) has level 1 corresponding to the surface.
-   
+
 .. describe:: MET_MASS_FLUX_IS_TOP_DOWN
 
    Same as :literal:`MET_WIND_IS_TOP_DOWN`, but for mass flux fields.
@@ -159,7 +188,7 @@ support them (:program:`GCHPctmEnv`).
 .. describe:: IMPORT_MASS_FLUX_FROM_EXTDATA
 
    This setting is automatically set during run directory creation.
-	      
+
    .. describe:: .true.
 
       Advection will use mass fluxes read from disk.
@@ -175,22 +204,22 @@ support them (:program:`GCHPctmEnv`).
       Advection will use dry air pressure. **(Default setting)**
 
    .. describe:: 1
-		 
-      Advection will use moist air pressure.  This is currently experimental.
-   experimental.
+
+      Advection will use moist air pressure.  This is currently
+      experimental.
 
 .. describe:: CORRECT_MASS_FLUX_FOR_HUMIDITY
 
    This switch is not used if using GMAO winds for advection.
-	      
+
    .. describe:: 1
 
       Mass fluxes will be converted to dry air for use in advection.
       **(Default setting)**
-  
+
    .. describe:: 0
 
-      Mass fluxes will be kept as-is.  
+      Mass fluxes will be kept as-is.
 
 .. describe:: PRINT_MASS_IN_ADVECTION
 
@@ -378,8 +407,8 @@ support them (:program:`GCHPctmEnv`).
 
 .. describe:: INITIAL_RESTART_SPECIES_REQUIRED
 
-   If set to :literal:`0` then the GCHP run will fail if any species
-   is missing from the restart file. Set to :literal:`1` to allow
+   If set to :literal:`1` then the GCHP run will fail if any species
+   is missing from the restart file. Set to :literal:`0` to allow
    missing species. Note that this is different from GC-Classic which
    requires updates to :ref:`cfg-hco-cfg` to allow missing
    species. That part of :ref:`cfg-hco-cfg` is ignored in GCHP.

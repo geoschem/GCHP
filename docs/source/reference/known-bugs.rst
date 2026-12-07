@@ -44,11 +44,6 @@ supports GCC 12.2.0 and related libraries.  Please see our
 supplemental guide entitled :ref:`spackguide` for an updated Spack
 installation workflow.
 
-We will likely need to wait until MAPL 2.55 is implemented in GCHP
-before we can build the GCHP library environment with Spack v1.0.
-MAPL 2.55 should be compatible with GCC 14 and later versions, but we
-will need to test this.
-
 Discontinuity in GEOS-FP convection at 01 Jun 2020
 --------------------------------------------------
 
