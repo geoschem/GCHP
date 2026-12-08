@@ -41,7 +41,7 @@ jobs:
           mkdir -p ${{ github.workspace }}
       
        # For now both use Spot instances -- may need to update to use on demand
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
