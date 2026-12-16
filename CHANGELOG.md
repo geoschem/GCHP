@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] - TBD
 ### Changed
 - Changed `LUO_WETDEP` to `ON` by default (except for TOMAS, which dies upon compilation); Updated RTD docs accordingly
+- Bumped GitHub Actions `actions/checkout` to v7, `actions/setup-python` to v7, and `actions/stale` to v11
 
 ## [14.8.1] - 2026-12-03
 ### Added
