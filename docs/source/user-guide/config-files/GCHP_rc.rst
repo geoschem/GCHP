@@ -130,17 +130,6 @@ support them (:program:`GCHPctmEnv`).
 
 .. describe:: SCALE_TRACERS_BY_RESTART_DELP_DRY
 
-   .. note::
-
-      The :file:`GCHP.rc` file that ships with your GCHP run directory
-      currently has :literal:`SCALE_TRACERS_BY_RESTART_DELP_DRY`
-      enabled (i.e. set to :literal:`1`).  However, this has been
-      noted to cause non-conservation of PassiveSpecies mass in
-      TransportTracers simulations (see `GCHP issue #552
-      <https://github.com/geoschem/GCHP/issues/552>`__).
-      The next feature version of GCHP (14.9.0) will disable this
-      option by default.
-
    Option to conserve restart file tracer mass on the first time step
    (:literal:`1` = on, :literal:`0` = off). Enable this only if using
    a restart file generated with different meteorology, grid
@@ -154,9 +143,16 @@ support them (:program:`GCHPctmEnv`).
    GEOS-Chem) to the delta dry pressure from meteorology in the first
    timestep (computed in GCHPctmEnv gridded component). This scaling
    occurs within FVdycore before advection is applied on the first
-   time step. Please note that using this feature will introduce small
-   differences when breaking up a GCHP run in time. This is due to
-   pressure unit conversions between hPa and Pa in GEOS-Chem.
+   time step. It is applied only in hybrid levels (levels with a
+   non-zero B coefficient), since in pure pressure levels the delta
+   pressure does not depend on surface pressure. It is also applied
+   only in grid boxes where the relative difference between the
+   restart file and meteorology delta dry pressures exceeds a
+   tolerance of :literal:`1e-10`. This prevents round-off differences,
+   caused by hPa versus Pa unit conversions in GEOS-Chem and
+   GCHPctmEnv, from triggering scaling, e.g. when breaking up a GCHP
+   run in time. The maximum relative difference and the tolerance are
+   printed to the log on the first time step.
 
 .. describe:: MET_WIND_IS_TOP_DOWN
 .. describe:: MET_HUMIDITY_IS_TOP_DOWN

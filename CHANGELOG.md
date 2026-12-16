@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased] - TBD
 ### Changed
 - Changed `LUO_WETDEP` to `ON` by default (except for TOMAS, which dies upon compilation); Updated RTD docs accordingly
+- Changed `SCALE_TRACERS_BY_RESTART_DELP_DRY` to off by default in `GCHP.rc` and updated docs accordingly
+- Changed first-timestep restart pressure scaling in FVdycoreCubed_GridComp to apply only in hybrid levels and only where the relative difference exceeds a tolerance of 1e-10
 
 ## [14.8.1] - 2026-12-03
 ### Added
