@@ -131,8 +131,8 @@ support them (:program:`GCHPctmEnv`).
 .. describe:: SCALE_TRACERS_BY_RESTART_DELP_DRY
 
    Option to conserve restart file tracer mass on the first time step
-   (:literal:`1` = on, :literal:`0` = off). Enable this only if using
-   a restart file generated with different meteorology, grid
+   (:literal:`1` = on, :literal:`0` = off (default)). Enable this only
+   if using a restart file generated with different meteorology, grid
    resolution, or spin-up time not matching start time of your
    simulation, and you know you wish to conserve restart file mass
    rather than initialize with the mixing ratio values as is in the file.
